@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Poem for Kelvin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: warm, teasing, festive — a family Sinterklaas evening.
+   IDEA: Sinterklaas's Big Red Book, opened page by page, ending with the wrapped parcel.
+   PICTURE: the book page itself, a gold mitre on the cover, a yellow-and-black parcel to unwrap.
+   COLOUR and TYPE: Sint's mantle red ground, gold, white paper; DeWalt yellow only for the gift. Fraunces + Inter.
+   LAYOUT: one centred book page, swipe or arrow through verses, dots and buttons below. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#9e1b24,#4a0c12);--paper:light-dark(#ffffff,#1f0d10);--ink:light-dark(#2a1013,#f6e9e6);
+ --soft:light-dark(#7a5a5c,#c9aeb0);--gold:light-dark(#c9962b,#e3b65a);--red:light-dark(#9e1b24,#ff8a8f);
+ --yel:#febd17;--blk:#1b1b1b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(16px,3vw,40px) max(4vw,12px)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.12) 0 2px,transparent 3px) 0 0/90px 90px,
+ radial-gradient(circle at 70% 60%,rgba(255,215,130,.14) 0 1.5px,transparent 2.5px) 0 0/130px 130px}
+.book{position:relative;width:min(640px,100%);background:var(--paper);border-radius:6px 14px 14px 6px;
+ box-shadow:0 2px 0 var(--gold),0 30px 60px rgba(0,0,0,.35),inset 10px 0 0 light-dark(#f3e6d4,#2b1417);overflow:hidden}
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;min-height:min(560px,78vh);padding:clamp(28px,6vw,56px) clamp(24px,6vw,60px);
+ display:flex;flex-direction:column;justify-content:center;gap:18px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.05;text-wrap:balance;color:var(--red)}
+h1{font-size:clamp(34px,7vw,52px)}
+h2{font-size:clamp(22px,4vw,28px);font-weight:400;font-style:italic}
+.verse{font-family:Fraunces,Georgia,serif;font-size:clamp(19px,3.4vw,23px);line-height:1.6;margin:0}
+.verse span{display:block}
+.verse span:nth-child(even){padding-left:1.4em}
+.photos{display:flex;gap:14px;justify-content:center;align-items:flex-start;margin-top:4px}
+.photos figure{margin:0;flex:0 1 auto;background:#fff;padding:7px 7px 5px;border-radius:3px;box-shadow:0 6px 16px rgba(0,0,0,.2);transform:rotate(-1.5deg)}
+.photos figure:nth-child(2){transform:rotate(1.8deg)}
+.photos img{display:block;height:clamp(160px,30vh,250px);width:auto;max-width:100%;object-fit:cover;border-radius:2px}
+.photos figcaption{font:600 13px Inter,sans-serif;color:#7a5a5c;text-align:center;padding-top:5px}
+.note{color:var(--soft);font-size:15px;margin:0;max-width:60ch}
+.cover{align-items:center;text-align:center}
+.cover svg{width:min(170px,40vw);height:auto}
+.hint{font-size:14px;color:var(--soft)}
+.sig{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--gold);font-size:20px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(640px,100%);margin-top:18px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--gold);
+ background:transparent;color:#fff;cursor:pointer}
+button:hover:not(:disabled){background:rgba(255,255,255,.1)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:var(--gold);transform:scale(1.3)}
+.gift{align-items:center;text-align:center}
+.parcel{border:0;padding:0;background:none;min-height:0;border-radius:12px;cursor:pointer;width:min(240px,62vw)}
+.parcel svg{width:100%;height:auto;display:block;overflow:visible}
+.lid{transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .9s;transform-origin:50% 100%}
+.opening .lid{transform:translate(40px,-110px) rotate(24deg);opacity:0}
+.reveal{display:none;flex-direction:column;gap:16px;align-items:center}
+.open .reveal{display:flex;animation:rise .7s .25s both}
+.open .parcel{display:none}
+.tag{display:inline-block;background:var(--yel);color:var(--blk);font:700 15px Inter,sans-serif;padding:6px 14px;border-radius:4px;letter-spacing:.02em}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.lid,.pages{transition:none;scroll-behavior:auto}.open .reveal{animation:none}}
+@media(max-width:600px){.page{min-height:min(520px,74vh)}button{padding:0 14px}}
+</style>
+</head>
+<body>
+<main class="book" aria-roledescription="carousel" aria-label="Sinterklaas poem for Kelvin">
+ <div class="pages" id="pages" tabindex="0">
+
+  <section class="page cover">
+   <svg viewBox="0 0 160 190" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b8861f"/><stop offset=".5" stop-color="#f0cc6e"/><stop offset="1" stop-color="#b8861f"/></linearGradient></defs>
+    <ellipse cx="80" cy="182" rx="56" ry="6" fill="rgba(0,0,0,.12)"/>
+    <path d="M24 176 C18 110 40 52 80 8 C120 52 142 110 136 176 Z" fill="#b01e28"/>
+    <path d="M80 8 C104 40 122 84 128 176 L136 176 C142 110 120 52 80 8Z" fill="#7d121a"/>
+    <path d="M24 176 C22 160 22 150 24 140 L136 140 C138 150 138 160 136 176Z" fill="url(#g)"/>
+    <rect x="72" y="40" width="16" height="100" fill="url(#g)"/>
+    <rect x="52" y="68" width="56" height="15" fill="url(#g)"/>
+    <path d="M30 140 C28 112 42 70 80 22" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>
+   </svg>
+   <h1>A poem for Kelvin&nbsp;Smith</h1>
+   <h2>from Sinterklaas’s Big Red Book</h2>
+   <p class="hint">Swipe, tap Next, or use the arrow keys</p>
+  </section>
+
+  <section class="page"><p class="verse">
+   <span>Dear Kelvin Smith, of Norwich fame,</span>
+   <span>the Sint has written down your name.</span>
+   <span>I’ve checked my Big Red Book tonight,</span>
+   <span>and Kelvin — this year’s been a sight!</span></p></section>
+
+  <section class="page"><p class="verse">
+   <span>This spring a Norwich Canary took wing,</span>
+   <span>with Lyn, on a cruise where the steel drums ring;</span>
+   <span>they swapped their brollies and their tea</span>
+   <span>for rum punch on the Caribbean Sea.</span></p>
+   <div class="photos"><figure><img src="photos/grenada.jpg" alt="Kelvin leaning on the colourful Grenada sign" width="900" height="675" loading="lazy"><figcaption>Grenada, on the cruise</figcaption></figure></div></section>
+
+  <section class="page"><p class="verse">
+   <span>The suitcase hardly touched the floor</span>
+   <span>before they flew off out once more:</span>
+   <span>to Turkey, with their friends in tow,</span>
+   <span>for sun and kebabs, row on row.</span></p></section>
+
+  <section class="page"><p class="verse">
+   <span>Then off to Holland, to the kids,</span>
+   <span>to see what Amsterdam’s art hid.</span>
+   <span>At the Rijksmuseum Kelvin stood</span>
+   <span>and wept — Sint never knew he could!</span></p></section>
+
+  <section class="page"><p class="verse">
+   <span>Back then he’d shed a pound or two,</span>
+   <span>but since, the Kelvin shrinkage grew!</span>
+   <span>Thanks to a pen called Wegovy,</span>
+   <span>there’s far less Kelvin now to see.</span></p>
+   <div class="photos"><figure><img src="photos/fish-and-chips.jpg" alt="Kelvin eating fish and chips in the car" width="675" height="900" loading="lazy"><figcaption>Before: chips by the sea</figcaption></figure><figure><img src="photos/blue-jacket.jpg" alt="Kelvin, slimmer, in a light blue linen jacket" width="675" height="900" loading="lazy"><figcaption>Now: sharp in linen</figcaption></figure></div></section>
+
+  <section class="page"><p class="verse">
+   <span>His trousers flapped, his shirts hung wide —</span>
+   <span>there’s room for Lyn to climb inside!</span>
+   <span>A tailor took the lot in — luck!</span>
+   <span>A wardrobe saved by nip and tuck.</span></p>
+   <div class="photos"><figure><img src="photos/shorts-before.jpg" alt="Kelvin in beige shorts that fit" width="675" height="900" loading="lazy"><figcaption>The shorts, before…</figcaption></figure><figure><img src="photos/shorts-after.jpg" alt="Kelvin holding the same shorts out wide at the waist" width="517" height="900" loading="lazy"><figcaption>…and after!</figcaption></figure></div></section>
+
+  <section class="page"><p class="verse">
+   <span>For years his throne, his pride, his lair:</span>
+   <span>that trusty old reclining chair.</span>
+   <span>Remote in hand and feet up high,</span>
+   <span>he’d watch the whole world wander by.</span></p>
+   <div class="photos"><figure><img src="photos/recliner-room.jpg" alt="Kelvin in a pink polo in the living room" width="675" height="900" loading="lazy"><figcaption>Home, sweet home</figcaption></figure></div></section>
+
+  <section class="page"><p class="verse">
+   <span>But stop the press and ring the bell —</span>
+   <span>our Kelvin’s at the gym as well!</span>
+   <span>The poor recliner, all alone,</span>
+   <span>now sits and sighs: “He’s never home.”</span></p></section>
+
+  <section class="page"><p class="verse">
+   <span>Meanwhile the house got quite a treat:</span>
+   <span>fresh render, smart from roof to street.</span>
+   <span>The neighbours stop and stare and say,</span>
+   <span>“Has Kelvin moved? Who lives there, eh?”</span></p>
+   <div class="photos"><figure><img src="photos/house-render.jpg" alt="The back of the house in scaffolding, mid-render" width="900" height="675" loading="lazy"><figcaption>Scaffold up, render on the way</figcaption></figure></div></section>
+
+  <section class="page"><p class="verse">
+   <span>But choosing colours? What a fight!</span>
+   <span>“That’s grey!” — “No, Kelvin, that’s off-white!”</span>
+   <span>For weeks the swatches came and went,</span>
+   <span>till all their patience had been spent.</span></p></section>
+
+  <section class="page"><p class="verse">
+   <span>The kitchen roof is snug and warm,</span>
+   <span>insulated against the storm;</span>
+   <span>no draughts, no chill, no frosty bite —</span>
+   <span>and now the heating bill is light.</span></p></section>
+
+  <section class="page"><p class="verse">
+   <span>The bedroom got a coat of paint,</span>
+   <span>so fresh and lovely, no complaint —</span>
+   <span>though choosing it, as Sint can tell,</span>
+   <span>was round two of that war as well.</span></p></section>
+
+  <section class="page"><p class="verse">
+   <span>So many jobs, with more to do!</span>
+   <span>Sint thought: he needs a tool or two.</span>
+   <span>Something sturdy, yellow, black,</span>
+   <span>to keep his DIY on track…</span></p></section>
+
+  <section class="page gift" id="gift">
+   <h2>Kelvin, your parcel</h2>
+   <button class="parcel" id="parcel" aria-label="Unwrap the present">
+    <svg viewBox="0 0 200 190" aria-hidden="true">
+     <ellipse cx="100" cy="182" rx="80" ry="7" fill="rgba(0,0,0,.15)"/>
+     <rect x="22" y="78" width="156" height="100" rx="4" fill="#febd17"/>
+     <rect x="22" y="78" width="40" height="100" fill="#e5a90f"/>
+     <g fill="#1b1b1b"><rect x="88" y="78" width="24" height="100"/><rect x="22" y="118" width="156" height="18"/></g>
+     <g class="lid">
+      <rect x="14" y="54" width="172" height="30" rx="4" fill="#ffcb3d"/>
+      <rect x="88" y="54" width="24" height="30" fill="#1b1b1b"/>
+      <path d="M100 54 C70 18 46 34 66 54Z M100 54 C130 18 154 34 134 54Z" fill="#1b1b1b"/>
+      <circle cx="100" cy="52" r="8" fill="#333"/>
+     </g>
+    </svg>
+   </button>
+   <p class="hint" id="tapHint">Tap the parcel to unwrap it</p>
+   <div class="reveal">
+    <span class="tag">DeWalt screwdriver bit set</span>
+    <p class="verse">
+     <span>A DeWalt bit set, shiny new —</span>
+     <span>a bit for every kind of screw!</span>
+     <span>So tighten, fix and drill and drive:</span>
+     <span>the house (and you) have come alive.</span></p>
+    <p class="sig">With love from Sint, and Piet, and family —<br>Happy Sinterklaas, Kelvin!</p>
+   </div>
+  </section>
+
+ </div>
+</main>
+<nav class="nav" aria-label="Pages">
+ <button id="prev" aria-label="Previous page">Back</button>
+ <div class="dots" id="dots"></div>
+ <button id="next" aria-label="Next page">Next</button>
+</nav>
+<script>
+{
+ const track=document.getElementById('pages'),pages=[...track.children],
+  dots=document.getElementById('dots'),prev=document.getElementById('prev'),next=document.getElementById('next'),
+  gift=document.getElementById('gift'),parcel=document.getElementById('parcel');
+ dots.innerHTML=pages.map(()=>'<i></i>').join('');
+ let cur=0;
+ const show=i=>{cur=Math.max(0,Math.min(pages.length-1,i));track.scrollTo({left:cur*track.clientWidth})};
+ const sync=()=>{cur=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  prev.disabled=cur===0;next.disabled=cur===pages.length-1};
+ track.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});
+ prev.addEventListener('click',()=>show(cur-1));
+ next.addEventListener('click',()=>show(cur+1));
+ document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();show(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1)}});
+ const ro=new ResizeObserver(()=>show(cur));ro.observe(track);
+ parcel.addEventListener('click',()=>{gift.classList.add('opening');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>gift.classList.add('open'),rm?0:750);document.getElementById('tapHint').hidden=true;
+  gift.querySelector('.reveal').setAttribute('tabindex','-1')});
+ sync();
+}
+</script>
+</body>
+</html>
