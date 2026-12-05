@@ -12,11 +12,11 @@
    PICTURE: the book page itself, a gold mitre on the cover, a yellow-and-black parcel to unwrap.
    COLOUR and TYPE: Sint's mantle red ground, gold, white paper; DeWalt yellow only for the gift. Fraunces + Inter.
    LAYOUT: one centred book page, swipe or arrow through verses, dots and buttons below. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  --bg:light-dark(#9e1b24,#4a0c12);--paper:light-dark(#ffffff,#1f0d10);--ink:light-dark(#2a1013,#f6e9e6);
  --soft:light-dark(#7a5a5c,#c9aeb0);--gold:light-dark(#c9962b,#e3b65a);--red:light-dark(#9e1b24,#ff8a8f);
  --yel:#febd17;--blk:#1b1b1b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
@@ -34,8 +34,8 @@ h1,h2{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.05;text-wrap:bal
 h1{font-size:clamp(34px,7vw,52px)}
 h2{font-size:clamp(22px,4vw,28px);font-weight:400;font-style:italic}
 .verse{font-family:Fraunces,Georgia,serif;font-size:clamp(19px,3.4vw,23px);line-height:1.6;margin:0}
-.verse span{display:block}
-.verse span:nth-child(even){padding-left:1.4em}
+.verse span{display:block;padding-left:1.1em;text-indent:-1.1em;text-wrap:balance}
+.verse span:nth-child(even){padding-left:2.5em}
 .pic{margin:0}
 .ill{display:block;margin:0 auto;width:100%;height:auto;aspect-ratio:440/300;max-width:calc(clamp(170px,34vh,280px)*440/300);border-radius:12px;overflow:hidden}
 .cover{position:relative;isolation:isolate;align-items:center;text-align:center;gap:6px;color:#e3b65a;
@@ -80,7 +80,7 @@ button:disabled{opacity:.35;cursor:default}
 .tag{display:inline-block;background:var(--yel);color:var(--blk);font:700 15px Inter,sans-serif;padding:6px 14px;border-radius:4px;letter-spacing:.02em}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){.lid,.pages{transition:none;scroll-behavior:auto}.open .reveal{animation:none}}
-@media(max-width:600px){.page{min-height:min(520px,74vh)}button{padding:0 14px}}
+@media(max-width:600px){.page{min-height:min(520px,74vh);padding:24px clamp(12px,4vw,18px) 28px clamp(20px,6vw,26px)}button{padding:0 14px}body{padding-inline:8px}.verse{font-size:clamp(14px,4.05vw,17px);line-height:1.5}.verse span{padding-left:1em;text-indent:-1em}.verse span:nth-child(even){padding-left:1.6em}}
 </style>
 </head>
 <body>
